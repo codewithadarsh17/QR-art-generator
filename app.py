@@ -2,7 +2,7 @@ import streamlit as st
 import qrcode
 import io
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 st.set_page_config(
     page_title="Creative QR art generator",
@@ -43,17 +43,29 @@ if st.button("Generate QR Code", type="primary"):
 
         if uploaded_logo is not None:
             try:
-                logo = Image.open(uploaded_logo)
+                logo = Image.open(uploaded_logo).convert("RGBA")
                 base_width = img.size[0] // 5
                 w_percent = (base_width / float(logo.size[0]))
                 h_size = int((float(logo.size[1]) * float(w_percent)))
-                logo = logo.resize((base_width, h_size), Image.Resampling.LANCZOS) #PIL
+                logo = logo.resize((base_width, h_size), Image.Resampling.LANCZOS) #centerdone
 
-                pos = ((img.size[0] - logo.size[0]) // 2, (img.size[1] - logo.size[1]) // 2)
-                img.paste(logo, pos)
+#masking
+                mask = Image.new("L", logo.size, 0)
+                draw = ImageDraw.Draw(mask)
+                draw.ellipse((0.0, logo.size[0], logo.size[1]), fill=255)
+
+                bg = Image.new("RGBA", logo.size, (255, 255, 255, 255))
+                bg_mask = Image.new("L", logo.size, 0)
+                bg_draw = ImageDraw.Draw(bg_mask)
+                bg_draw.ellipse((0, 0, logo.size[0], logo.size[1]), fill=255)
+
+                final_logo = Image.composite(logo, bg, mask)
+
+
+                pos = ((img.size[0] - final_logo.size[0]) // 2, (img.size[1] - final_logo.size[1]) // 2)
+                img.paste(final_logo, pos, final_logo)
             except Exception as e:
                 st.error(f"Error loading logo: {e}")
-
 
 
         st.success("Success! Your custom QR code is ready.")

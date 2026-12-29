@@ -69,6 +69,7 @@ if st.button("Generate QR Code", type="primary"):
 
 
         st.success("Success! Your custom QR code is ready.")
+    
         st.image(img, caption="Preview", use_container_width=True)
 
         buf = io.BytesIO()
@@ -82,4 +83,3 @@ if st.button("Generate QR Code", type="primary"):
         )
     else:
         st.warning("Please enter a valid URL or text first!")
-                   
